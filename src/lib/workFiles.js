@@ -5,16 +5,20 @@ import minitureShot from "../assets/work-miniture.webp";
 import tccShot from "../assets/work-tcc.webp";
 import inventeShot from "../assets/work-invente.webp";
 import instinctsShot from "../assets/work-instincts.webp";
+import minihacksShot from "../assets/work-minihacks.webp";
+import wonderlandShot from "../assets/work-404.webp";
 import { liveWork, projects, gallery } from "./siteContent.js";
 import { placeholderArt } from "./placeholderArt.js";
 import FileViewer from "../Components/FileViewer.svelte";
 
 // screenshot for each live site, by its id in siteContent.js
 const shots = {
+  minihacks: minihacksShot,
   miniture: minitureShot,
   invente: inventeShot,
   instincts: instinctsShot,
   tcc: tccShot,
+  "404": wonderlandShot,
 };
 
 export const workShots = Object.values(shots);
@@ -54,42 +58,46 @@ export const liveFiles = liveWork.map((site) => ({
 export const projectFiles = projects.map((project) => ({
   key: `project-${slug(project.name)}`,
   kind: "project",
-  typeLabel: "Personal project",
+  typeLabel: project.type ?? "Personal project",
   linkText: "View project",
   name: project.name,
   fileName: `${slug(project.name)}.repo`,
   description: project.description,
   url: project.link,
   linkLabel: project.link.replace(/^https:\/\/(www\.)?/, ""),
+  site: project.live,
+  siteLabel: project.live
+    ? project.live.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+    : undefined,
+  image: project.shot ? shots[project.shot] : undefined,
   stars: project.stars,
   demo: project.demo,
   icon: project.demo ? FILE_ICONS.rain : undefined,
 }));
 
-// the gallery's subfolders that have pictures, with their pictures as files
-export const galleryFolders = gallery
-  .filter((folder) => folder.items.length)
-  .map((folder) => ({
-    id: folder.id,
-    name: folder.name,
-    files: folder.items.map((item) => ({
-      key: `gallery-${folder.id}-${item.id}`,
-      kind: "gallery",
-      typeLabel: folder.typeLabel,
-      name: item.title,
-      fileName: item.image?.split("/").pop() ?? `${item.id}.png`,
-      description: item.description,
-      date: item.date,
-      image: item.image ?? placeholderArt(item.id, item.title),
-      alt: item.alt ?? item.title,
-      icon: FILE_ICONS.live,
-      open: item.open,
-      openLabel: item.openLabel,
-    })),
-  }));
-
-/** every gallery picture, folder by folder (the phone's gallery widget cycles these) */
-export const galleryFiles = galleryFolders.flatMap((folder) => folder.files);
+// the gallery's pictures as files. a `link` opens like a project's (an external button);
+// `open` links elsewhere on the site
+export const galleryFiles = gallery.map((item) => ({
+  key: `gallery-${item.id}`,
+  kind: "gallery",
+  typeLabel: item.type,
+  name: item.title,
+  fileName: item.image?.split("/").pop() ?? `${item.id}.png`,
+  description: item.description,
+  date: item.date,
+  madeFor: item.madeFor,
+  collaborators: item.collaborators,
+  image: item.image ?? placeholderArt(item.id, item.title),
+  alt: item.alt ?? item.title,
+  icon: FILE_ICONS.live,
+  url: item.link,
+  linkText: "View work",
+  linkLabel: item.link
+    ? item.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+    : undefined,
+  open: item.open,
+  openLabel: item.openLabel,
+}));
 
 /** whether the gallery has anything to show: its app and widget appear once it does */
 export const hasGallery = galleryFiles.length > 0;

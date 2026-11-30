@@ -1,6 +1,6 @@
 // links from one part of the site to another (an experience entry to its project, a
 // gallery picture to its blog post...). a target is one of:
-//   { file: "live-miniture" | "project-p5-rain" | "gallery-<folder>-<item>" }
+//   { file: "live-miniture" | "project-p5-rain" | "gallery-<item>" }
 //   { post: "<blog post id>" }
 //   { app: "projects" | "blog" | "gallery" | ... }   (a desktop app, by its icon id)
 //   { url: "https://..." }

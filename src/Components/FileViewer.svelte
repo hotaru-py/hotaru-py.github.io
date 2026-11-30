@@ -60,6 +60,24 @@
             <dd>{formatPostDate(file.date)}</dd>
           </div>
         {/if}
+        {#if file.madeFor}
+          <div>
+            <dt>Made for</dt>
+            <dd>{file.madeFor}</dd>
+          </div>
+        {/if}
+        {#if file.collaborators?.length}
+          <div>
+            <dt>With</dt>
+            <dd class="people">
+              {#each file.collaborators as person, i}{#if i > 0}{", "}{/if}{#if person.url}<a
+                    href={person.url}
+                    target="_blank"
+                    rel="noopener noreferrer">{person.name}</a
+                  >{:else}{person.name}{/if}{/each}
+            </dd>
+          </div>
+        {/if}
         <div>
           <dt>File</dt>
           <dd>{file.fileName}</dd>
@@ -77,10 +95,14 @@
             </dd>
           </div>
         {/if}
-        {#if file.linkLabel}
+        {#if file.linkLabel || file.siteLabel}
           <div>
             <dt>Location</dt>
-            <dd class="location">{file.linkLabel}</dd>
+            <dd class="location">
+              {#if file.linkLabel}{file.linkLabel}{/if}
+              {#if file.linkLabel && file.siteLabel}<br />{/if}
+              {#if file.siteLabel}{file.siteLabel}{/if}
+            </dd>
           </div>
         {/if}
       </dl>
@@ -93,6 +115,16 @@
           class="open-link"
         >
           {file.linkText} →
+        </a>
+      {/if}
+      {#if file.site}
+        <a
+          href={file.site}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="open-link"
+        >
+          Visit website →
         </a>
       {/if}
       {#if file.open}
@@ -299,6 +331,15 @@
 
   .location {
     overflow-wrap: anywhere;
+  }
+
+  /* collaborators: names, the linked ones underlined like the site's other inline links */
+  .people a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   .stars {

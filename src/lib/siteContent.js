@@ -1,5 +1,5 @@
 // everything the site says; every view and llms.txt is built from it. plain data only
-// (vite.config.js reads it too). **double asterisks** mark emphasis
+// (vite.config.js reads it too). **double asterisks** mark emphasis, _underscores_ italics
 
 export const site = {
   url: "https://www.byhotaru.com/",
@@ -245,28 +245,159 @@ export const featured = {
   file: "project-p5-rain",
 };
 
-// gallery subfolders; an empty one is hidden, and the Gallery app, its widget and Simple
-// Mode's tab only appear once one has pictures. an item:
-//   { id: "poster-1", title: "...", date: "2026-11-17", description: "...",
-//     image: "/gallery/graphics/poster-1.webp", alt: "...", open: { post: "..." } }
-// `image` is a path in public/ (an item without one gets a placeholder drawn from its
-// id); `date`, `description`, `alt`, and `open` with its button's `openLabel` (a link
-// elsewhere on the site, see siteLinks.js) are optional
+// shown at the bottom of the Gallery app and in Simple Mode's gallery
+export const galleryNote =
+  "only some work here, i'm trying to consolidate more, better work";
+
+// the gallery: one list, oldest first (undated last). the Gallery app, its widget and Simple
+// Mode's tab only appear once there is a picture. an item:
+//   { id: "poster-1", title: "...", type: "Poster", madeFor: "...", date: "2026-11-17",
+//     description: "...", image: "/gallery/poster-1.webp", alt: "...", link: "https://...",
+//     collaborators: [{ name: "...", url: "https://..." }, { name: "..." }],
+//     open: { post: "..." } }
+// `image` is a path in public/gallery (an item without one gets a placeholder drawn from
+// its id); `type` is what kind of piece it is, shown in its details; `madeFor` (who or what
+// it was made for), `date` (YYYY-MM-DD, or YYYY-MM for just a month), `description`, `alt`,
+// `link` (an external page with the work), `collaborators` (who it was made with; a `url`
+// makes the name a link) and `open` with its button's `openLabel` (a link elsewhere on the
+// site, see siteLinks.js) are optional
 export const gallery = [
-  { id: "art", name: "Art", typeLabel: "Art", items: [] },
   {
-    id: "mockups",
-    name: "UI/UX Mockups",
-    typeLabel: "UI/UX mockup",
-    items: [],
+    id: "art2",
+    title: "Havana",
+    type: "Art",
+    madeFor: "SSN-SNUC Instincts '24 - Designathon",
+    date: "2024-03-09",
+    description:
+      "Poster made for Designathon, for the prompt \"In the vibrant streets of Havana, a talented street musician dreams of making it big in the music industry. When he crosses paths with a fiery salsa dancer, their passion ignites a musical revolution that captivates the hearts of millions. With infectious rhythms and electrifying performances, this toe-tapping musical extravaganza will have audiences dancing in their seats and singing along to the unforgettable tunes.\"",
+    image: "/gallery/art2.webp",
   },
   {
-    id: "graphics",
-    name: "Graphic Design",
-    typeLabel: "Graphic design",
-    items: [],
+    id: "graphic3",
+    title: "MyGO!!!",
+    type: "Graphic design",
+    date: "2025-04",
+    description:
+      "MyGO!!!!! graphic element made for a dropped project",
+    image: "/gallery/graphic3.webp",
   },
-  { id: "photos", name: "Photos", typeLabel: "Photo", items: [] },
+  {
+    id: "ui1",
+    title: "Miniverse (Preview)",
+    type: "UI/UX design",
+    madeFor: "Miniture",
+    date: "2025-06",
+    description:
+      "Preview of some of the early concepts for the Miniverse app, a redesign undertaking I worked on at Miniture",
+    image: "/gallery/ui1.webp",
+  },
+  {
+    id: "art3",
+    title: "Sanketsu-shoujo Sayuri",
+    type: "Art",
+    madeFor: "Fanart for Sayuri",
+    date: "2025-09-20",
+    description:
+      "Fanart in remembrance of Japanese singer-songwriter Sayuri",
+    image: "/gallery/art3.webp",
+  },
+  {
+    id: "poster3",
+    title: "QuizFlix 2025",
+    type: "Poster",
+    madeFor: "Cognition - SNUC Quiz Club",
+    date: "2025-10-10",
+    description:
+      "Netflix UI-like poster for the \"QuizFlix\" Quiz",
+    image: "/gallery/poster3.webp",
+  },
+  {
+    id: "poster2",
+    title: "Silk Fiction",
+    type: "Poster",
+    madeFor: "Cognition - SNUC Quiz Club & Q Factorial - SSN Quiz Club",
+    date: "2026-02",
+    description:
+      "Retro poster made for the \"Silk Fiction\" Quiz",
+    image: "/gallery/poster2.webp",
+  },
+  {
+    id: "art1",
+    title: "Brand New Day",
+    type: "Art",
+    madeFor: "Spider-Man: Brand New Day",
+    date: "2026-07-31",
+    description:
+      "Fanart I made of a still from the Spider-Man: Brand New Day trailer, mainly to use as a wallpaper on my phone.",
+    image: "/gallery/art1.webp",
+  },
+  {
+    id: "poster1",
+    title: "Graphic Design Workshop",
+    type: "Poster",
+    madeFor: "Aura - SNUC Design Club",
+    date: "2026-09",
+    description:
+      "Mockup poster made for a proposed graphic design workshop",
+    image: "/gallery/poster1.webp",
+  },
+  {
+    id: "poster6",
+    title: "Uncle Sam for Cognition",
+    type: "Poster",
+    madeFor: "Cognition - SNUC Quiz Club",
+    date: "2026-09",
+    description:
+      "Poster made for Cognition's 2026 Junior Core recruitment",
+    image: "/gallery/poster6.webp",
+  },
+  {
+    id: "ui2",
+    title: "InFrame - Proximity-based Camera Legibility",
+    type: "UI/UX design",
+    madeFor: "indiaHCI '26 Conference",
+    date: "2026-09-11",
+    description:
+      "Poster in submission for the Student Design Consortium (SDC) of the indiaHCI '26 Conference, showcasing a mobile-based camera-centric devices consent infrastructure concept. Rejected.",
+    image: "/gallery/ui2.webp",
+  },
+  {
+    id: "poster5",
+    title: "Introduction to Game Development (Workshop)",
+    type: "Poster",
+    madeFor: "The SNUC Coding Club",
+    date: "2026-10-20",
+    description:
+      "Poster made for the first game development event of the SNUC Coding Club",
+    collaborators: [{ name: "Pavithra TA", url: "https://www.instagram.com/pav.folio/" }],
+    image: "/gallery/poster5.webp",
+  },
+  {
+    id: "poster4",
+    title: "SNUC miniHacks 2026/27",
+    type: "Poster",
+    madeFor: "The SNUC Coding Club",
+    date: "2026-10-26",
+    description:
+      "Poster made for miniHacks 2026",
+    image: "/gallery/poster4.webp",
+  },
+  {
+    id: "graphic1",
+    title: "FastAPI - Kawaiilogos Extended",
+    type: "Graphic design",
+    description:
+      "Interpretation of Sawaratsuki's Kawaiilogos for FastAPI",
+    image: "/gallery/graphic1.webp",
+  },
+  {
+    id: "graphic2",
+    title: "NeoVim - Kawaiilogos Extended",
+    type: "Graphic design",
+    description:
+      "Interpretation of Sawaratsuki's Kawaiilogos for NeoVim",
+    image: "/gallery/graphic2.webp",
+  },
 ];
 
 export const skillCategories = [
@@ -301,6 +432,14 @@ export const skillCategories = [
 
 // `id` picks the screenshot in the Projects window
 export const liveWork = [
+  {
+    id: "minihacks",
+    name: "SNUC miniHacks 2026/27 Website",
+    url: "https://hacks.snuc.cc",
+    domain: "hacks.snuc.cc",
+    description:
+      "Website for SNUC miniHacks, a beginner-friendly hackathon for 1st and 2nd years at Shiv Nadar University Chennai.",
+  },
   {
     id: "miniture",
     name: "Miniture",
@@ -337,7 +476,19 @@ export const liveWork = [
 
 export const githubProfile = "https://github.com/hotaru-py";
 
+// `type` overrides the "Personal project" label in the Projects window; `live` is the
+// deployed site; `shot` picks a screenshot from workFiles.js (otherwise the file gets a
+// placeholder icon)
 export const projects = [
+  {
+    name: "User in Wonderland",
+    description:
+      "An interactive 404 page made for the 404 Hackathon by Hax.baby. Features a storyline loosely based on \"Alice in Wonderland\" through different artstyles and mediums of gameplay, built in 12 hours.",
+    link: "https://github.com/hotaru-py/404",
+    live: "https://404-hax.vercel.app",
+    type: "Hackathon submission",
+    shot: "404",
+  },
   {
     name: "My Personal Website (this one!)",
     description:
@@ -495,12 +646,18 @@ export const credits = {
   },
 };
 
-// splits text on **double asterisks** into plain and emphasised parts
+// splits text on **double asterisks** (strong) and _underscores_ (em) into parts
 export function emphasis(text) {
   return text
-    .split("**")
-    .map((part, i) => ({ text: part, strong: i % 2 === 1 }))
-    .filter((part) => part.text);
+    .split(/(\*\*.+?\*\*|_.+?_)/)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith("**") && part.endsWith("**") && part.length > 4
+        ? { text: part.slice(2, -2), strong: true, em: false }
+        : part.startsWith("_") && part.endsWith("_") && part.length > 2
+          ? { text: part.slice(1, -1), strong: false, em: true }
+          : { text: part, strong: false, em: false },
+    );
 }
 
 /** "School - Board", or just the school when there's no board */

@@ -12,6 +12,7 @@
     githubProfile,
     projects,
     gallery,
+    galleryNote,
     bookmarks,
     emphasis,
     starLabel,
@@ -29,46 +30,45 @@
 
   let { onSwitchUser } = $props();
 
-  // the gallery's tab appears once a folder has pictures
-  const galleryWithWork = gallery.filter((folder) => folder.items.length);
+  // the gallery's tab appears once it has pictures
+  const hasGallery = gallery.length > 0;
 
   const sections = [
     { id: "about", title: "About" },
     { id: "experience", title: "Experience" },
     { id: "projects", title: "Projects" },
-    ...(galleryWithWork.length ? [{ id: "gallery", title: "Gallery" }] : []),
+    ...(hasGallery ? [{ id: "gallery", title: "Gallery" }] : []),
     { id: "blog", title: "Blog" },
     { id: "skills", title: "Skills" },
     { id: "links", title: "Links" },
   ];
 
-  // every project as a page of its own, under its group's heading in the Projects list
+  // every project as a page of its own; one flat list, websites first
   const slug = (name) =>
     name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const projectGroups = [
-    {
-      title: "Live Work",
-      entries: liveWork.map((live) => ({
-        id: slug(live.name),
-        name: live.name,
-        description: live.description,
-        url: live.url,
-        linkLabel: live.domain,
-      })),
-    },
-    {
-      title: "Personal Projects",
-      entries: projects.map((project) => ({
-        id: slug(project.name),
-        name: project.name,
-        description: project.description,
-        url: project.link,
-        linkLabel: "View on GitHub",
-        stars: project.stars,
-      })),
-    },
+  const projectEntries = [
+    ...liveWork.map((live) => ({
+      id: slug(live.name),
+      name: live.name,
+      description: live.description,
+      url: live.url,
+      linkLabel: live.domain,
+    })),
+    ...projects.map((project) => ({
+      id: slug(project.name),
+      name: project.name,
+      description: project.description,
+      url: project.link,
+      linkLabel: "View on GitHub",
+      site: project.live,
+      siteLabel: project.live
+        ? project.live.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+        : undefined,
+      stars: project.stars,
+      type: project.type,
+    })),
   ];
-  const allProjects = projectGroups.flatMap((group) => group.entries);
+  const allProjects = projectEntries;
 
   // one tab at a time, addressed like a path (#blog, #blog/<post id>) so back and shared
   // links work
@@ -307,6 +307,7 @@
         <h2>
           <span class="mark" aria-hidden="true">{"## "}</span>{openProject.name}
         </h2>
+        {#if openProject.type}<p class="muted">{openProject.type}</p>{/if}
         <p>{openProject.description}</p>
         {#if openProject.stars}
           <p class="muted">
@@ -316,52 +317,54 @@
           </p>
         {/if}
         <p>{@render link(openProject.url, openProject.linkLabel)}</p>
+        {#if openProject.site}
+          <p>{@render link(openProject.site, openProject.siteLabel)}</p>
+        {/if}
       {:else}
         <h2><span class="mark" aria-hidden="true">{"## "}</span>Projects</h2>
         <!-- a directory listing: each project opens as its own page -->
-        {#each projectGroups as group}
-          <h3>
-            <span class="mark" aria-hidden="true">{"### "}</span>{group.title}
-            <span class="muted">({group.entries.length})</span>
-          </h3>
-          <ul class="listing">
-            {#each group.entries as entry (entry.id)}
-              <li>
-                <a href="#projects/{entry.id}">{entry.name}</a>
-                <span class="excerpt muted">{entry.description}</span>
-              </li>
-            {/each}
-          </ul>
-        {/each}
+        <ul class="listing">
+          {#each projectEntries as entry (entry.id)}
+            <li>
+              <a href="#projects/{entry.id}">{entry.name}</a>
+              {#if entry.type}<span class="muted">({entry.type})</span>{/if}
+              <span class="excerpt muted">{entry.description}</span>
+            </li>
+          {/each}
+        </ul>
         <p>{@render link(githubProfile, "More on GitHub")}</p>
       {/if}
     </section>
     {:else if route.tab === "gallery"}
     <section id="gallery">
       <h2><span class="mark" aria-hidden="true">{"## "}</span>Gallery</h2>
-      {#each galleryWithWork as folder}
-        <h3>
-          <span class="mark" aria-hidden="true">{"### "}</span>{folder.name}
-          <span class="muted">({folder.items.length})</span>
-        </h3>
-        <ul class="gallery-list">
-          {#each folder.items as item (item.id)}
-            <li>
-              {#if item.image}
-                <a class="pic" href={item.image} target="_blank" rel="noopener noreferrer"
-                  ><img src={item.image} alt={item.alt ?? item.title} loading="lazy" /></a
-                >
-              {/if}
-              <strong>{item.title}</strong>
-              {#if item.date}<span class="muted">({formatPostDate(item.date)})</span>{/if}
-              {#if item.description}<br /><span class="muted">{item.description}</span>{/if}
-              {#if simpleHref(item.open)}
-                <br />{@render link(simpleHref(item.open), item.openLabel ?? "See related")}
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {/each}
+      <p class="muted">{galleryNote}</p>
+      <ul class="gallery-list">
+        {#each gallery as item (item.id)}
+          <li>
+            {#if item.image}
+              <a class="pic" href={item.image} target="_blank" rel="noopener noreferrer"
+                ><img src={item.image} alt={item.alt ?? item.title} loading="lazy" /></a
+              >
+            {/if}
+            <strong>{item.title}</strong>
+            {#if item.type}<span class="muted">({item.type})</span>{/if}
+            {#if item.date}<span class="muted">({formatPostDate(item.date)})</span>{/if}
+            {#if item.description}<br /><span class="muted">{item.description}</span>{/if}
+            {#if item.madeFor}<br /><span class="muted">Made for {item.madeFor}</span>{/if}
+            {#if item.collaborators?.length}
+              <br /><span class="muted">With</span>
+              {#each item.collaborators as person, i}{#if i > 0}{" "}{/if}{#if person.url}{@render link(person.url, person.name)}{:else}<span class="muted">{person.name}{i < item.collaborators.length - 1 ? "," : ""}</span>{/if}{/each}
+            {/if}
+            {#if item.link}
+              <br />{@render link(item.link, "View work")}
+            {/if}
+            {#if simpleHref(item.open)}
+              <br />{@render link(simpleHref(item.open), item.openLabel ?? "See related")}
+            {/if}
+          </li>
+        {/each}
+      </ul>
     </section>
     {:else if route.tab === "blog"}
     <section id="blog">
@@ -372,7 +375,15 @@
         </h2>
         <p class="muted">{formatPostDate(openPost.date)}</p>
         {#each openPost.body as paragraph}
-          <p>{@render rich(paragraph)}</p>
+          {#if typeof paragraph === "string"}
+            <p>{@render rich(paragraph)}</p>
+          {:else}
+            <ul>
+              {#each paragraph.list as item}
+                <li>{@render rich(item)}</li>
+              {/each}
+            </ul>
+          {/if}
         {/each}
       {:else}
         <h2><span class="mark" aria-hidden="true">{"## "}</span>{BLOG_TITLE}</h2>
@@ -465,7 +476,7 @@
 
 {#snippet rich(text)}{#each emphasis(text) as part}{#if part.strong}<strong
         >{part.text}</strong
-      >{:else}{part.text}{/if}{/each}{/snippet}
+      >{:else if part.em}<em>{part.text}</em>{:else}{part.text}{/if}{/each}{/snippet}
 
 <style>
   :global(html[data-mode="simple"]) {

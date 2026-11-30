@@ -5,9 +5,14 @@
   // home-screen widget cycling through the gallery's pictures; a tap opens the one showing
   let { onOpenFile } = $props();
 
-  const INTERVAL_MS = 4000;
+  const INTERVAL_MS = 10000;
+  // a little longer than the dots-in animation, so the old picture never lingers
+  const CLEAR_MS = 1600;
 
   let index = $state(0);
+  // the picture being replaced: it stays up underneath while the next one dots in over it
+  let previous = $state(-1);
+  let clearPrevious;
   const current = $derived(galleryFiles[index]);
 
   onMount(() => {
@@ -15,9 +20,17 @@
     const timer = setInterval(() => {
       // hold still while the page isn't being looked at
       if (document.hidden) return;
+      previous = index;
       index = (index + 1) % galleryFiles.length;
+      clearTimeout(clearPrevious);
+      clearPrevious = setTimeout(() => {
+        previous = -1;
+      }, CLEAR_MS);
     }, INTERVAL_MS);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(clearPrevious);
+    };
   });
 </script>
 
@@ -28,9 +41,15 @@
     onclick={() => onOpenFile(current)}
     aria-label="Gallery: {current.name}"
   >
-    <!-- every picture stays stacked; only the current one is opaque, so they crossfade -->
+    <!-- every picture stays stacked; the next one comes in over the last as a dot
+         matrix: dots grow everywhere while a solid sweep follows from the top left -->
     {#each galleryFiles as file, i (file.key)}
-      <img src={file.image} alt="" class:shown={i === index} />
+      <img
+        src={file.image}
+        alt=""
+        class:shown={i === index}
+        class:previous={i === previous && i !== index}
+      />
     {/each}
     <span class="label">
       <span class="app">Gallery</span>
@@ -54,28 +73,70 @@
     cursor: pointer;
   }
 
+  /* the dot transition's two moving parts, registered so they animate smoothly */
+  @property --dot {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 6px;
+  }
+
+  @property --sweep {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+  }
+
+  /* the top of a picture matters most (titles, faces), so crops keep it */
   img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.8s ease;
+    object-position: center top;
+    visibility: hidden;
   }
 
+  img.previous {
+    visibility: visible;
+    z-index: 1;
+  }
+
+  /* an 8px dot grid (dots of radius --dot; 6px covers the cell) plus a solid wedge that
+     sweeps in from the top left (--sweep), the two shown together */
   img.shown {
-    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+    -webkit-mask:
+      radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.6px))
+        0 0 / 8px 8px,
+      linear-gradient(135deg, #000 calc(var(--sweep) - 20%), transparent var(--sweep));
+    mask:
+      radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.6px))
+        0 0 / 8px 8px,
+      linear-gradient(135deg, #000 calc(var(--sweep) - 20%), transparent var(--sweep));
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    img {
-      transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    img.shown {
+      animation: dots-in 1.4s cubic-bezier(0.45, 0, 0.55, 1) both;
+    }
+  }
+
+  @keyframes dots-in {
+    from {
+      --dot: 0px;
+      --sweep: 0%;
+    }
+    to {
+      --dot: 6px;
+      --sweep: 120%;
     }
   }
 
   .label {
     position: absolute;
+    z-index: 3;
     left: 8px;
     right: 8px;
     bottom: 8px;

@@ -17,8 +17,20 @@ import {
   schoolName,
 } from "./siteContent.js";
 
-// the gallery's folders that have pictures (empty ones are hidden everywhere)
-const galleryWithWork = gallery.filter((folder) => folder.items.length);
+/** names, the ones with a url as links: "A, B" */
+const peopleHtml = (people) =>
+  people.map((p) => (p.url ? linkHtml(p.url, p.name) : esc(p.name))).join(", ");
+
+/** "2026-11-17" as "Nov 17, 2026", "2025-04" as "Apr 2025" (this file doesn't import the
+ * blog's own formatter) */
+const niceDate = (iso) => {
+  const monthOnly = /^\d{4}-\d{2}$/.test(iso);
+  return new Date(monthOnly ? iso + "-01T00:00:00" : iso + "T00:00:00").toLocaleDateString("en-US", {
+    month: "short",
+    ...(monthOnly ? {} : { day: "numeric" }),
+    year: "numeric",
+  });
+};
 
 const OG_IMAGE = "og-image.jpg";
 const SITE_NAME = "hotaru's PC";
@@ -176,20 +188,17 @@ export function renderStaticPage() {
         ? `<br />★ ${esc(starLabel(p.stars.fallback))}`
         : "";
       return li(
-        `<strong>${esc(p.name)}</strong>: ${esc(p.description)}${stars}<br />${linkHtml(p.link, "View on GitHub")}`,
+        `<strong>${esc(p.name)}</strong>${p.type ? ` (${esc(p.type)})` : ""}: ${esc(p.description)}${stars}<br />${linkHtml(p.link, "View on GitHub")}${p.live ? ` · ${linkHtml(p.live, "Visit website")}` : ""}`,
       );
     }),
     `</ul><p>More on ${linkHtml(githubProfile, "GitHub")}</p>`,
     `</section>`,
 
     // gallery: only once it has work in it
-    ...(galleryWithWork.length
+    ...(gallery.length
       ? [
           `<section><h2>Gallery</h2>`,
-          ...galleryWithWork.map(
-            (folder) =>
-              `<h3>${esc(folder.name)}</h3><ul>${folder.items.map((item) => li(`<strong>${esc(item.title)}</strong>${item.description ? `: ${esc(item.description)}` : ""}`)).join("")}</ul>`,
-          ),
+          `<ul>${gallery.map((item) => li(`<strong>${esc(item.title)}</strong>${item.type ? ` (${esc(item.type)})` : ""}${item.description ? `: ${esc(item.description)}` : ""}${item.madeFor ? ` (made for ${esc(item.madeFor)})` : ""}${item.date ? ` (${esc(niceDate(item.date))})` : ""}${item.collaborators?.length ? ` (with ${peopleHtml(item.collaborators)})` : ""}${item.link ? `<br />${linkHtml(item.link, "View work")}` : ""}`)).join("")}</ul>`,
           `</section>`,
         ]
       : []),
@@ -270,19 +279,17 @@ export function renderLlmsTxt() {
     "",
     ...projects.map((p) => {
       const stars = p.stars ? ` (${starLabel(p.stars.fallback)})` : "";
-      return `- [${p.name}](${p.link}): ${p.description}${stars}`;
+      return `- [${p.name}](${p.link})${p.type ? ` (${p.type})` : ""}${p.live ? ` ([live site](${p.live}))` : ""}: ${p.description}${stars}`;
     }),
     `- [More on GitHub](${githubProfile})`,
     "",
-    ...(galleryWithWork.length
+    ...(gallery.length
       ? [
           "## Gallery",
           "",
-          ...galleryWithWork.flatMap((folder) =>
-            folder.items.map(
-              (item) =>
-                `- ${folder.name}: ${item.title}${item.description ? `. ${item.description}` : ""}`,
-            ),
+          ...gallery.map(
+            (item) =>
+              `- ${item.title}${item.type ? ` (${item.type})` : ""}${item.madeFor ? ` (made for ${item.madeFor})` : ""}${item.date ? ` (${niceDate(item.date)})` : ""}${item.collaborators?.length ? ` (with ${item.collaborators.map((p) => (p.url ? `[${p.name}](${p.url})` : p.name)).join(", ")})` : ""}${item.description ? `. ${item.description}` : ""}${item.link ? ` — ${item.link}` : ""}`,
           ),
           "",
         ]

@@ -12,15 +12,9 @@
 
   let { isMobile = false } = $props();
 
-  const folders = [
-    { id: "live", name: "Live Work", files: liveFiles },
-    {
-      id: "personal",
-      name: "Personal Projects",
-      files: projectFiles,
-      link: { label: "GitHub", url: githubProfile },
-    },
-  ];
+  // one flat list: websites and personal projects together
+  const files = [...liveFiles, ...projectFiles];
+  const github = { label: "GitHub", url: githubProfile };
 </script>
 
-<FileExplorer rootName="Projects" {folders} {isMobile} />
+<FileExplorer rootName="Projects" {files} link={github} {isMobile} />

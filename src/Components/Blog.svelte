@@ -44,11 +44,23 @@
       <h2 class="post-title">{post.title}</h2>
       <p class="date">{formatPostDate(post.date)}</p>
       {#each post.body as paragraph}
-        <p class="paragraph">
-          {#each emphasis(paragraph) as part}{#if part.strong}<strong
-                >{part.text}</strong
-              >{:else}{part.text}{/if}{/each}
-        </p>
+        {#if typeof paragraph === "string"}
+          <p class="paragraph">
+            {#each emphasis(paragraph) as part}{#if part.strong}<strong
+                  >{part.text}</strong
+                >{:else if part.em}<em>{part.text}</em>{:else}{part.text}{/if}{/each}
+          </p>
+        {:else}
+          <ul class="items">
+            {#each paragraph.list as item}
+              <li>
+                {#each emphasis(item) as part}{#if part.strong}<strong
+                      >{part.text}</strong
+                    >{:else if part.em}<em>{part.text}</em>{:else}{part.text}{/if}{/each}
+              </li>
+            {/each}
+          </ul>
+        {/if}
       {/each}
     </article>
   {:else}
@@ -183,7 +195,21 @@
     color: var(--color-ink-soft);
   }
 
-  .paragraph strong {
+  .items {
+    margin: -6px 0 14px;
+    padding-left: 22px;
+    list-style: disc;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+  }
+
+  .items li + li {
+    margin-top: 2px;
+  }
+
+  .paragraph strong,
+  .items strong {
     color: var(--color-ink);
   }
 

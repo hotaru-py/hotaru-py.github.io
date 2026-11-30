@@ -5,10 +5,12 @@
   import { tactile } from "../lib/tactile.js";
   import { playSound } from "../lib/sounds.js";
   import { fileWindow, FILE_ICONS } from "../lib/workFiles.js";
+  import { formatPostDate } from "../lib/blogPosts.js";
 
-  // a folder window (Projects, Gallery): subfolders of files that open in a viewer; a
-  // folder's optional `link` shows in the toolbar
-  let { rootName, folders, isMobile = false } = $props();
+  // a folder window (Projects, Gallery): either subfolders of files that open in a viewer,
+  // or a flat list of files at the root; an optional `link` (a folder's or the root's)
+  // shows in the toolbar
+  let { rootName, folders = [], files = [], link, note = "", isMobile = false } = $props();
 
   // provided by Desktop.svelte, so a file can open in a window of its own
   const desktop = getContext("desktop");
@@ -16,7 +18,8 @@
   /** @type {string | null} The open subfolder; null is the root */
   let path = $state(null);
   const folder = $derived(folders.find((f) => f.id === path) ?? null);
-  const items = $derived(folder ? folder.files.length : folders.length);
+  const shown = $derived(folder ? folder.files : files);
+  const items = $derived(folder ? folder.files.length : files.length || folders.length);
 
   // going into a folder slides its contents in from the right; going back, from the left
   let direction = $state(1);
@@ -65,14 +68,15 @@
         <span class="crumb current" aria-current="page">{rootName}</span>
       {/if}
     </nav>
-    {#if folder?.link}
+    {#if folder ? folder.link : link}
+      {@const toolbarLink = folder ? folder.link : link}
       <a
-        href={folder.link.url}
+        href={toolbarLink.url}
         target="_blank"
         rel="noopener noreferrer"
         class="toolbar-link"
       >
-        {folder.link.label} →
+        {toolbarLink.label} →
       </a>
     {/if}
   </div>
@@ -86,7 +90,7 @@
         easing: cubicOut,
       }}
     >
-      {#if !folder}
+      {#if !folder && folders.length}
         {#each folders as f (f.id)}
           <button
             type="button"
@@ -99,10 +103,10 @@
             <span class="file-meta">{f.files.length} items</span>
           </button>
         {/each}
-      {:else if folder.files.length === 0}
+      {:else if shown.length === 0}
         <p class="empty">Nothing in here yet.</p>
       {:else}
-        {#each folder.files as file (file.key)}
+        {#each shown as file (file.key)}
           <button
             type="button"
             class="file"
@@ -118,15 +122,18 @@
               {/if}
             </span>
             <span class="file-name">{file.name}</span>
+            {#if file.date}<span class="file-meta">{formatPostDate(file.date)}</span>{/if}
           </button>
         {/each}
       {/if}
     </div>
   {/key}
 
+  {#if note}<p class="note">{note}</p>{/if}
+
   <div class="status-bar">
     {items} items · {isMobile ? "tap" : "click"}
-    {folder ? "a file to open it" : "a folder to look inside"}
+    {folder || !folders.length ? "a file to open it" : "a folder to look inside"}
   </div>
 </div>
 
@@ -347,6 +354,21 @@
   }
 
   /* --- Status bar --- */
+  /* a line of small print above the status bar */
+  .note {
+    margin: 0;
+    padding: 8px 16px;
+    border-top: var(--ink-border);
+    font-size: 13px;
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+
+  .mobile .note {
+    border: none;
+    padding: 8px 2px;
+  }
+
   .status-bar {
     padding: 6px 16px;
     border-top: var(--ink-border);

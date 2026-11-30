@@ -1,9 +1,10 @@
 <script>
   import FileExplorer from "./FileExplorer.svelte";
-  import { galleryFolders } from "../lib/workFiles.js";
+  import { galleryFiles } from "../lib/workFiles.js";
+  import { galleryNote } from "../lib/siteContent.js";
 
   let { isMobile = false } = $props();
 </script>
 
-<!-- art, UI/UX mockups, graphic design and photos, each a subfolder -->
-<FileExplorer rootName="Gallery" folders={galleryFolders} {isMobile} />
+<!-- every picture in one flat list -->
+<FileExplorer rootName="Gallery" files={galleryFiles} {isMobile} note={galleryNote} />
