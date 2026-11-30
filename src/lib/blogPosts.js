@@ -16,7 +16,7 @@ export const posts = [
     title: "The lack of a looming threat",
     date: "2026-11-30",
     body: [
-      "Two days since finishing what was probably the last exam of my undergrad (since I've finished all required credits ahead of time to skip the last semester), this is the first time in at least 5 years where I didn't feel anything \"looming\" around.",
+      "Two days since finishing what was probably the last exam of my undergrad (since I've finished all required credits ahead of time to skip the last semester), this is the first time in at least 5 years where I don't feel anything \"looming\" around.",
       "I'm not counting down the days until the next semester starts. I'm not checking off a list of things I want to do at home before I go back to college. There's no impending exams or events to keep in mind, I'm just in the mood to do what I want. In fact, I participated in two hackathons impromptu since coming back home. There is just one \"looming\" thing to wrap up, my NYU ITP application tomorrow, which isn't really a looming \"threat\" since it has been legitimately fun working on it.",
       "Just wanted to log this feeling. Wonder how long this will last.",
       "Songs of the month:",
