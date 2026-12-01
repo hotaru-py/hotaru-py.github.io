@@ -120,6 +120,15 @@
               {:else}
                 {@html file.icon ?? FILE_ICONS.project}
               {/if}
+              {#if file.pinned}
+                <span class="pin" title="Pinned" role="img" aria-label="Pinned">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"
+                    ><path
+                      d="M15 3l6 6-3 1-3.5 3.5.5 4.5-2 2-3.5-3.5L4 21l-1-1 4.5-5.5L4 11l2-2 4.5.5L14 6z"
+                    /></svg
+                  >
+                </span>
+              {/if}
             </span>
             <span class="file-name">{file.name}</span>
             {#if file.date}<span class="file-meta">{formatPostDate(file.date)}</span>{/if}
@@ -296,6 +305,7 @@
   }
 
   .thumb {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -315,7 +325,33 @@
     border-radius: 6px;
     background-color: var(--color-moss-100);
     box-shadow: 3px 3px 0 var(--color-ink);
-    overflow: hidden;
+  }
+
+  /* a pin on the icon's top right corner, in an accent disc */
+  .pin {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: var(--ink-border);
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 2px 2px 0 var(--color-ink);
+    color: var(--color-ink);
+    transform: rotate(18deg);
+  }
+
+  .pin svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
   }
 
   .thumb img {
@@ -323,6 +359,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 4px; /* the thumbnail frame no longer clips, so the pin can overhang */
     object-position: top;
   }
 

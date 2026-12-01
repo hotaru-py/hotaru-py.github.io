@@ -13,6 +13,7 @@
     projects,
     gallery,
     galleryNote,
+    pinnedFirst,
     bookmarks,
     emphasis,
     starLabel,
@@ -46,13 +47,14 @@
   // every project as a page of its own; one flat list, websites first
   const slug = (name) =>
     name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const projectEntries = [
+  const projectEntries = pinnedFirst([
     ...liveWork.map((live) => ({
       id: slug(live.name),
       name: live.name,
       description: live.description,
       url: live.url,
       linkLabel: live.domain,
+      pinned: live.pinned,
     })),
     ...projects.map((project) => ({
       id: slug(project.name),
@@ -66,8 +68,9 @@
         : undefined,
       stars: project.stars,
       type: project.type,
+      pinned: project.pinned,
     })),
-  ];
+  ]);
   const allProjects = projectEntries;
 
   // one tab at a time, addressed like a path (#blog, #blog/<post id>) so back and shared
@@ -327,6 +330,7 @@
           {#each projectEntries as entry (entry.id)}
             <li>
               <a href="#projects/{entry.id}">{entry.name}</a>
+              {#if entry.pinned}<span class="muted">(pinned)</span>{/if}
               {#if entry.type}<span class="muted">({entry.type})</span>{/if}
               <span class="excerpt muted">{entry.description}</span>
             </li>

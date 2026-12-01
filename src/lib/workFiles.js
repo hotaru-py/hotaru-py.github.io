@@ -53,6 +53,7 @@ export const liveFiles = liveWork.map((site) => ({
   url: site.url,
   linkLabel: site.domain,
   image: shots[site.id],
+  pinned: site.pinned,
 }));
 
 export const projectFiles = projects.map((project) => ({
@@ -73,6 +74,7 @@ export const projectFiles = projects.map((project) => ({
   stars: project.stars,
   demo: project.demo,
   icon: project.demo ? FILE_ICONS.rain : undefined,
+  pinned: project.pinned,
 }));
 
 // the gallery's pictures as files. a `link` opens like a project's (an external button);

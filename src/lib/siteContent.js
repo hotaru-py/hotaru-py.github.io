@@ -442,6 +442,7 @@ export const liveWork = [
   },
   {
     id: "miniture",
+    pinned: 3,
     name: "Miniture",
     url: "https://www.miniture.in",
     domain: "miniture.in",
@@ -450,6 +451,7 @@ export const liveWork = [
   },
   {
     id: "invente",
+    pinned: 2,
     name: "SSN-SNUC INVENTE '26",
     url: "https://invente-2026.vercel.app/",
     domain: "invente-2026.vercel.app",
@@ -466,6 +468,7 @@ export const liveWork = [
   },
   {
     id: "tcc",
+    pinned: 4,
     name: "The Curation Company",
     url: "https://www.thecurationcompany.in/",
     domain: "thecurationcompany.in",
@@ -474,14 +477,29 @@ export const liveWork = [
   },
 ];
 
+/** pinned entries first, by their `pinned` number (true: after the numbered ones); the
+ * rest keep their order */
+export const pinnedFirst = (list) => {
+  const rank = (item) => (typeof item.pinned === "number" ? item.pinned : Infinity);
+  const pinned = list.filter((item) => item.pinned);
+  // not `rank(a) - rank(b)`: Infinity - Infinity is NaN
+  pinned.sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
+  return [...pinned, ...list.filter((item) => !item.pinned)];
+};
+
 export const githubProfile = "https://github.com/hotaru-py";
 
+// `pinned` on a project (or a live site below) puts it at the top of the Projects window,
+// Simple Mode's project list and the crawler copy, with a pin on its icon. a number sets
+// the order (`pinned: 1` is first); `pinned: true` comes after the numbered ones, in the
+// order written.
 // `type` overrides the "Personal project" label in the Projects window; `live` is the
 // deployed site; `shot` picks a screenshot from workFiles.js (otherwise the file gets a
 // placeholder icon)
 export const projects = [
   {
     name: "User in Wonderland",
+    pinned: 1,
     description:
       "An interactive 404 page made for the 404 Hackathon by Hax.baby. Features a storyline loosely based on \"Alice in Wonderland\" through different artstyles and mediums of gameplay, built in 12 hours.",
     link: "https://github.com/hotaru-py/404",
@@ -497,6 +515,7 @@ export const projects = [
   },
   {
     name: "p5.rain",
+    pinned: 5,
     description:
       "NASA's IMERG global precipitation data as a live, interactive pixel field for p5.js.",
     link: "https://github.com/hotaru-py/p5-rain",

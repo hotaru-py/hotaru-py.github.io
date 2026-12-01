@@ -9,6 +9,7 @@ import {
   gallery,
   skillCategories,
   liveWork,
+  pinnedFirst,
   githubProfile,
   projects,
   bookmarks,
@@ -177,13 +178,13 @@ export function renderStaticPage() {
 
     `<section><h2>Projects</h2>`,
     `<h3>Live Work</h3><ul>`,
-    ...liveWork.map((w) =>
+    ...pinnedFirst(liveWork).map((w) =>
       li(
         `<strong>${esc(w.name)}</strong>: ${esc(w.description)}<br />${linkHtml(w.url, w.domain)}`,
       ),
     ),
     `</ul><h3>Personal Projects</h3><ul>`,
-    ...projects.map((p) => {
+    ...pinnedFirst(projects).map((p) => {
       const stars = p.stars
         ? `<br />★ ${esc(starLabel(p.stars.fallback))}`
         : "";
@@ -273,11 +274,11 @@ export function renderLlmsTxt() {
     "",
     "## Live Work",
     "",
-    ...liveWork.map((w) => `- [${w.name}](${w.url}): ${w.description}`),
+    ...pinnedFirst(liveWork).map((w) => `- [${w.name}](${w.url}): ${w.description}`),
     "",
     "## Personal Projects",
     "",
-    ...projects.map((p) => {
+    ...pinnedFirst(projects).map((p) => {
       const stars = p.stars ? ` (${starLabel(p.stars.fallback)})` : "";
       return `- [${p.name}](${p.link})${p.type ? ` (${p.type})` : ""}${p.live ? ` ([live site](${p.live}))` : ""}: ${p.description}${stars}`;
     }),
