@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { fade } from "svelte/transition";
   import { cellView, cssToRGB, paintGaps } from "../../lib/rainCells.js";
   import { ui } from "../../lib/uiScale.svelte.js";
@@ -52,7 +52,8 @@
   const look = {
     source: "weekly",
     theme: "light",
-    palette,
+    // only the starting palette: later changes go through applyPalette below
+    palette: untrack(() => palette),
     style: "flow",
     grid: "snap",
     background: false,

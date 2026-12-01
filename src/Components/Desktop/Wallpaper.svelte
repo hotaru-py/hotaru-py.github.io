@@ -31,6 +31,9 @@
   const MOBILE_MAX_WIDTH = 768;
   const MOBILE_UNIT = 1.05; // of sqrt(width * height)
 
+  // how much bigger the blob is than its original size
+  const BLOB_SCALE = 1.35;
+
   // blob layout in blob units: many small particles, so a swipe can cut a clean gap
   const ring = (count, dist, r, phase = 0) =>
     Array.from({ length: count }, (_, i) => ({
@@ -38,7 +41,7 @@
       dist,
       r: r * (1 + 0.15 * Math.sin(i * 2.3)),
       // slightly different orbit speeds keep the outline shifting
-      spin: 0.05 + 0.03 * Math.sin(i * 1.7 + dist * 10),
+      spin: 0.08 + 0.05 * Math.sin(i * 1.7 + dist * 10),
     }));
   const PARTICLES = [
     { angle: 0, dist: 0, r: 0.16, spin: 0 },
@@ -93,18 +96,19 @@
 
     const pointer = { x: 0, y: 0, vx: 0, vy: 0, active: false, lastTime: 0 };
 
-    // the slow path the blob's center drifts along
+    // the slow path the blob's center drifts along: wider and quicker than it was, so it
+    // roams most of the screen
     function drift(t) {
       return [
-        width * (0.52 + 0.24 * Math.sin(t * 0.06)),
-        height * (0.5 + 0.2 * Math.sin(t * 0.08 + 1)),
+        width * (0.5 + 0.3 * Math.sin(t * 0.1) + 0.06 * Math.sin(t * 0.23 + 2)),
+        height * (0.5 + 0.26 * Math.sin(t * 0.13 + 1) + 0.05 * Math.sin(t * 0.29)),
       ];
     }
 
     // where each particle wants to be, relative to the blob's center
     function target(p, i, t) {
       const angle = p.angle + t * p.spin;
-      const dist = p.dist * unit * (1 + 0.15 * Math.sin(t * 0.6 + i));
+      const dist = p.dist * unit * (1 + 0.24 * Math.sin(t * 0.8 + i));
       return [
         anchor.x + Math.cos(angle) * dist,
         anchor.y + Math.sin(angle) * dist,
@@ -124,9 +128,9 @@
       width = window.innerWidth;
       height = window.innerHeight;
       const mobile = width <= MOBILE_MAX_WIDTH;
-      unit = mobile
-        ? Math.sqrt(width * height) * MOBILE_UNIT
-        : Math.min(width, height);
+      unit =
+        BLOB_SCALE *
+        (mobile ? Math.sqrt(width * height) * MOBILE_UNIT : Math.min(width, height));
       frames = 0; // resample the clock backdrop on the next draw
       canvas.width = Math.ceil(width / SCALE);
       canvas.height = Math.ceil(height / SCALE);

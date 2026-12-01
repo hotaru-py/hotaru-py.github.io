@@ -178,10 +178,6 @@
     color: var(--color-ink-muted);
   }
 
-  .credit-aside {
-    color: var(--color-ink-muted);
-  }
-
   .credit-links {
     display: flex;
     flex-wrap: wrap;

@@ -189,7 +189,7 @@ export function renderStaticPage() {
         ? `<br />★ ${esc(starLabel(p.stars.fallback))}`
         : "";
       return li(
-        `<strong>${esc(p.name)}</strong>${p.type ? ` (${esc(p.type)})` : ""}: ${esc(p.description)}${stars}<br />${linkHtml(p.link, "View on GitHub")}${p.live ? ` · ${linkHtml(p.live, "Visit website")}` : ""}`,
+        `<strong>${esc(p.name)}</strong>${p.type ? ` (${esc(p.type)})` : ""}: ${esc(p.description)}${p.collaborators?.length ? ` (with ${peopleHtml(p.collaborators)})` : ""}${stars}<br />${linkHtml(p.link, "View on GitHub")}${p.live ? ` · ${linkHtml(p.live, "Visit website")}` : ""}`,
       );
     }),
     `</ul><p>More on ${linkHtml(githubProfile, "GitHub")}</p>`,
@@ -280,7 +280,7 @@ export function renderLlmsTxt() {
     "",
     ...pinnedFirst(projects).map((p) => {
       const stars = p.stars ? ` (${starLabel(p.stars.fallback)})` : "";
-      return `- [${p.name}](${p.link})${p.type ? ` (${p.type})` : ""}${p.live ? ` ([live site](${p.live}))` : ""}: ${p.description}${stars}`;
+      return `- [${p.name}](${p.link})${p.type ? ` (${p.type})` : ""}${p.live ? ` ([live site](${p.live}))` : ""}: ${p.description}${p.collaborators?.length ? ` (with ${p.collaborators.map((c) => (c.url ? `[${c.name}](${c.url})` : c.name)).join(", ")})` : ""}${stars}`;
     }),
     `- [More on GitHub](${githubProfile})`,
     "",

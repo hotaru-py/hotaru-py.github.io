@@ -5,11 +5,15 @@
   import { FILE_ICONS } from "../lib/workFiles.js";
   import { formatPostDate } from "../lib/blogPosts.js";
   import P5Rain from "./P5Rain.svelte";
+  import Lightbox from "./Lightbox.svelte";
 
   let { file, isMobile = false } = $props();
 
   // a picture (gallery or experience) can link to related things elsewhere on the site
   const desktop = getContext("desktop");
+
+  // the picture full screen (gallery pictures, project screenshots)
+  let zoomed = $state(false);
 
   // shown until (or if) the live count can't be fetched
   let stars = $state(untrack(() => file.stars?.fallback ?? null));
@@ -22,6 +26,10 @@
   });
 </script>
 
+{#if zoomed && file.image}
+  <Lightbox src={file.image} alt={file.alt ?? file.name} onclose={() => (zoomed = false)} />
+{/if}
+
 <!-- photos-app style: the picture on the left, its details in a side panel -->
 <div class="shell" class:mobile={isMobile}>
   <div class="viewer" class:mobile={isMobile}>
@@ -32,7 +40,24 @@
           <P5Rain />
         </div>
       {:else if file.image}
-        <img src={file.image} alt={file.alt ?? file.name} />
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+        <img
+          class="zoomable"
+          src={file.image}
+          alt={file.alt ?? file.name}
+          onclick={() => (zoomed = true)}
+        />
+        <button
+          type="button"
+          class="expand"
+          onclick={() => (zoomed = true)}
+          aria-label="View full screen"
+          title="View full screen"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg
+          >
+        </button>
       {:else}
         <!-- repos have no screenshot: a big file icon on a halftone card instead -->
         <div class="placeholder">
@@ -167,6 +192,7 @@
 
   /* --- Picture --- */
   .stage {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -213,6 +239,52 @@
     border-radius: 8px;
     box-shadow: 4px 4px 0 var(--color-ink);
     background-color: var(--color-paper);
+  }
+
+  .stage img.zoomable {
+    cursor: zoom-in;
+  }
+
+  /* a corner button for the same thing, for keyboards and touch; shown on hover or focus
+     with a mouse, always on touch screens */
+  .expand {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: var(--ink-border);
+    border-radius: 10px;
+    background: var(--color-paper);
+    box-shadow: 2px 2px 0 var(--color-ink);
+    color: var(--color-ink);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .stage:hover .expand,
+  .expand:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .expand {
+      opacity: 1;
+    }
+  }
+
+  .expand svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .placeholder {

@@ -240,9 +240,9 @@ export const activities = [
 // `image` overrides its picture
 export const featured = {
   label: "Featured",
-  title: "p5.rain",
-  blurb: "Earth's rain as pixel art",
-  file: "project-p5-rain",
+  title: "User in Wonderland",
+  blurb: "A 404 page you play through",
+  file: "project-user-in-wonderland",
 };
 
 // shown at the bottom of the Gallery app and in Simple Mode's gallery
@@ -311,16 +311,17 @@ export const gallery = [
       "Netflix UI-like poster for the \"QuizFlix\" Quiz",
     image: "/gallery/poster3.webp",
   },
-  {
-    id: "poster2",
-    title: "Silk Fiction",
-    type: "Poster",
-    madeFor: "Cognition - SNUC Quiz Club & Q Factorial - SSN Quiz Club",
-    date: "2026-02",
-    description:
-      "Retro poster made for the \"Silk Fiction\" Quiz",
-    image: "/gallery/poster2.webp",
-  },
+  // hidden for now (uncomment to bring it back):
+  // {
+  //   id: "poster2",
+  //   title: "Silk Fiction",
+  //   type: "Poster",
+  //   madeFor: "Cognition - SNUC Quiz Club & Q Factorial - SSN Quiz Club",
+  //   date: "2026-02",
+  //   description:
+  //     "Retro poster made for the \"Silk Fiction\" Quiz",
+  //   image: "/gallery/poster2.webp",
+  // },
   {
     id: "art1",
     title: "Brand New Day",
@@ -369,7 +370,7 @@ export const gallery = [
     date: "2026-10-20",
     description:
       "Poster made for the first game development event of the SNUC Coding Club",
-    collaborators: [{ name: "Pavithra TA", url: "https://www.instagram.com/pav.folio/" }],
+    collaborators: [{ name: "Pavithra TA", url: "https://www.linkedin.com/in/pavithra-t-a570aa27a" }],
     image: "/gallery/poster5.webp",
   },
   {
@@ -493,6 +494,7 @@ export const githubProfile = "https://github.com/hotaru-py";
 // Simple Mode's project list and the crawler copy, with a pin on its icon. a number sets
 // the order (`pinned: 1` is first); `pinned: true` comes after the numbered ones, in the
 // order written.
+// `collaborators: [{ name, url? }]` credits who it was made with (a `url` links the name).
 // `type` overrides the "Personal project" label in the Projects window; `live` is the
 // deployed site; `shot` picks a screenshot from workFiles.js (otherwise the file gets a
 // placeholder icon)
@@ -506,6 +508,9 @@ export const projects = [
     live: "https://404-hax.vercel.app",
     type: "Hackathon submission",
     shot: "404",
+    collaborators: [
+      { name: "Abdullah Sheriff", url: "https://www.linkedin.com/in/abdullahshf/" },
+    ],
   },
   {
     name: "My Personal Website (this one!)",

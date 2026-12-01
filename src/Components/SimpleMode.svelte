@@ -69,6 +69,7 @@
       stars: project.stars,
       type: project.type,
       pinned: project.pinned,
+      collaborators: project.collaborators,
     })),
   ]);
   const allProjects = projectEntries;
@@ -312,6 +313,12 @@
         </h2>
         {#if openProject.type}<p class="muted">{openProject.type}</p>{/if}
         <p>{openProject.description}</p>
+        {#if openProject.collaborators?.length}
+          <p>
+            <span class="muted">With</span>
+            {#each openProject.collaborators as person, i}{#if i > 0}{" "}{/if}{#if person.url}{@render link(person.url, person.name)}{:else}<span class="muted">{person.name}{i < openProject.collaborators.length - 1 ? "," : ""}</span>{/if}{/each}
+          </p>
+        {/if}
         {#if openProject.stars}
           <p class="muted">
             ★ {starLabel(

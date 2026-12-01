@@ -75,6 +75,7 @@ export const projectFiles = projects.map((project) => ({
   demo: project.demo,
   icon: project.demo ? FILE_ICONS.rain : undefined,
   pinned: project.pinned,
+  collaborators: project.collaborators,
 }));
 
 // the gallery's pictures as files. a `link` opens like a project's (an external button);
